@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Generated Question Paper</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+<!-- Icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+
+<!-- For PDF generation -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+:root{
+  --primary:#7b0000;
+  --bg:#f4f6f8;
+  --card:#ffffff;
+  --text:#111827;
+  --muted:#6b7280;
+  --border:#000;
+  --radius:6px;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;font-family:"Segoe UI",sans-serif;}
+
+body{
+  background:var(--bg);
+  padding:20px;
+  display:flex;
+  justify-content:center;
+}
+
+.container{
+  width:210mm; /* A4 width */
+  min-height:297mm;
+  background:white;
+  padding:20px 30px;
+  border:1px solid black;
+}
+
+/* Header */
+.header-row{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:18px;
+}
+.header-logo img{
+  max-height:70px;
+}
+
+/* Title */
+h1{
+  font-family:"Times New Roman", serif;
+  font-size:22px;
+  text-align:center;
+  color:var(--primary);
+}
+.sub-title{
+  text-align:center;
+  font-size:13px;
+  margin-bottom:14px;
+  opacity:0.8;
+}
+
+/* Info Box */
+.info-box{
+  border:1px solid black;
+  padding:12px;
+  border-radius:var(--radius);
+  margin-bottom:18px;
+  font-size:14px;
+  line-height:1.6;
+}
+
+/* Lists */
+.co-box, .instruction-box{
+  border:1px solid black;
+  padding:12px;
+  border-radius:var(--radius);
+  margin-bottom:18px;
+}
+.co-box ul{list-style:none;margin-top:8px;}
+.instruction-box ol{margin-left:18px;margin-top:8px;}
+
+/* Sections */
+.section-title{
+  font-weight:700;
+  font-size:16px;
+  margin:10px 0;
+  text-transform:uppercase;
+  color:var(--primary);
+}
+
+/* Table */
+.preview-table{
+  width:100%;
+  border-collapse:collapse;
+  margin-bottom:20px;
+}
+.preview-table th, .preview-table td{
+  border:1px solid black;
+  padding:8px;
+  text-align:left;
+}
+.preview-table th{
+  font-size:14px;
+}
+.preview-table td{
+  font-size:13px;
+}
+
+/* Buttons */
+.btn{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:10px 16px;
+  background:var(--primary);
+  color:white;
+  border:none;
+  border-radius:var(--radius);
+  cursor:pointer;
+  font-size:14px;
+  margin-bottom:16px;
+}
+.btn:hover{opacity:0.9;}
+</style>
+</head>
+<body>
+
+<div class="container" id="pdfContent">
+
+  <!-- Header -->
+  <div class="header-row">
+    <div class="header-logo"><img id="jspmLogo" src="" alt="Logo"></div>
+    <div class="header-logo"><img id="rscoeLogo" src="" alt="Logo"></div>
+  </div>
+
+  <!-- College Name -->
+  <h1>JSPM’s Rajarshi Shahu College of Engineering</h1>
+  <p class="sub-title">(Autonomous Institute Affiliated to SPPU, Approved by AICTE)</p>
+
+  <!-- Exam Info -->
+  <div class="info-box">
+    <strong>Paper Title:</strong> <span id="pTitle"></span> <br/>
+    <strong>Examination:</strong> <span id="pExam"></span> <br/>
+    <strong>Semester:</strong> <span id="pSemester"></span> &nbsp;&nbsp;
+    <strong>Academic Year:</strong> <span id="pYear"></span> <br/>
+    <strong>Program:</strong> <span id="pProgram"></span> <br/>
+    <strong>Course Code:</strong> <span id="pCourseCode"></span> &nbsp;&nbsp;
+    <strong>Course Name:</strong> <span id="pCourseName"></span> <br/>
+    <strong>Duration:</strong> <span id="pDuration"></span> &nbsp;&nbsp;
+    <strong>Max Marks:</strong> <span id="pMarks"></span> <br/>
+    <strong>Total Questions:</strong> <span id="pTotalQ"></span>
+  </div>
+
+  <!-- CO -->
+  <div class="co-box">
+    <strong>Course Outcomes:</strong>
+    <ul id="pCOList"></ul>
+  </div>
+
+  <!-- Instructions -->
+  <div class="instruction-box">
+    <strong>Instructions to the Candidates:</strong>
+    <ol id="pInstructionList"></ol>
+  </div>
+
+  <!-- Questions Section -->
+  <div id="pSections"></div>
+
+  <!-- Download Button -->
+  <button class="btn" onclick="downloadPDF()"><i class="fa-solid fa-download"></i> Download PDF</button>
+
+</div>
+
+<script>
+let paper = {};
+
+function renderPaper(){
+  // Insert values
+  const setText = (id, val) => { const el = document.getElementById(id); if(el) el.innerText = val ?? ''; };
+  setText('pTitle', paper.paperTitle);
+  setText('pExam', paper.examination);
+  setText('pSemester', paper.semester);
+  setText('pYear', paper.academicYear);
+  setText('pProgram', paper.program);
+  setText('pCourseCode', paper.courseCode);
+  setText('pCourseName', paper.courseName);
+  setText('pDuration', paper.duration);
+  setText('pMarks', paper.maxMarks);
+  setText('pTotalQ', paper.totalQuestions);
+
+  // Render CO
+  const coList = document.getElementById('pCOList');
+  coList.innerHTML = '';
+  (paper.courseOutcomes || []).forEach(co => { coList.innerHTML += `<li>${co}</li>`; });
+
+  // Render Instructions
+  const insList = document.getElementById('pInstructionList');
+  insList.innerHTML = '';
+  (paper.instructions || []).forEach(ins => { insList.innerHTML += `<li>${ins}</li>`; });
+
+  // Render Sections & Questions
+  const secContainer = document.getElementById('pSections');
+  secContainer.innerHTML = '';
+  (paper.sections || []).forEach((sec, i) => {
+    secContainer.innerHTML += `<div class="section-title">SECTION-${sec.title}</div><table class="preview-table" id="table-${i}"></table>`;
+    const table = document.getElementById(`table-${i}`);
+    let rows = `<tr><th>Q. No.</th><th>Question</th><th>Marks</th><th>BL</th><th>CO</th></tr>`;
+    (sec.questions || []).forEach(q => {
+      if (q.subQuestions && q.subQuestions.length){
+        // Show main question as header row then sub-questions as individual rows
+        rows += `<tr><td>${q.qno}</td><td>${q.text}</td><td>${q.marks||''}</td><td>${q.bl||''}</td><td>${q.co||''}</td></tr>`;
+        q.subQuestions.forEach(sq => {
+          rows += `<tr><td></td><td style="padding-left:18px">${sq.label}) ${sq.text||''}</td><td>${sq.marks||''}</td><td>${sq.bl||''}</td><td>${sq.co||''}</td></tr>`;
+        });
+      } else {
+        rows += `<tr><td>${q.qno}</td><td>${q.text}</td><td>${q.marks}</td><td>${q.bl}</td><td>${q.co}</td></tr>`;
+      }
+    });
+    table.innerHTML = rows;
+  });
+
+  // Insert logos (optional)
+  const jspm = document.getElementById('jspmLogo');
+  const rscoe = document.getElementById('rscoeLogo');
+  if(jspm) jspm.src = paper.jspmLogo || '';
+  if(rscoe) rscoe.src = paper.rscoeLogo || '';
+}
+
+// Try reading preview from sessionStorage (set by form page) to avoid popup/postMessage
+try{
+  const stored = sessionStorage.getItem('previewPaper');
+  if(stored){
+    paper = JSON.parse(stored);
+    sessionStorage.removeItem('previewPaper');
+    renderPaper();
+  }
+}catch(e){/* ignore */}
+
+// Fallback to message-based transport
+window.addEventListener("message", (event) => {
+  paper = event.data || {};
+  renderPaper();
+});
+
+// Auto-download if requested via query param (e.g. ?download=1)
+try{
+  const params = new URLSearchParams(window.location.search);
+  if(params.get('download') === '1'){
+    // wait for DOM and a microtask for render to complete
+    setTimeout(()=>{
+      try{ downloadPDF(); }catch(e){}
+    }, 350);
+  }
+}catch(e){/* ignore */}
+
+// PDF Download
+async function downloadPDF(){
+  const { jsPDF } = window.jspdf;
+  const content = document.getElementById("pdfContent");
+
+  const canvas = await html2canvas(content);
+  const imgData = canvas.toDataURL("image/png");
+
+  const pdf = new jsPDF({ orientation:"p", unit:"mm", format:"a4" });
+  pdf.addImage(imgData, "PNG", 10, 10, 190, 0);
+  pdf.save("Generated_Question_Paper.pdf");
+}
+</script>
+
+</body>
+</html>
